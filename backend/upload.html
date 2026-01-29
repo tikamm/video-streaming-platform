@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Video Upload</title>
+<style>
+body {
+  margin: 0;
+  height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: #e6f2ff;
+  font-family: "Segoe UI", Arial;
+}
+
+.box {
+  background: #ffffff;
+  padding: 40px;
+  width: 420px;
+  border-radius: 14px;
+  box-shadow: 0 15px 35px rgba(0,0,0,0.15);
+  text-align: center;
+}
+
+h1 {
+  margin-bottom: 25px;
+  font-size: 30px;
+  font-weight: 800;
+  color: #003366;
+}
+
+label {
+  display: block;
+  text-align: left;
+  font-size: 16px;
+  font-weight: 700;
+  margin-top: 15px;
+  color: #003366;
+}
+
+input[type="file"],
+input[type="text"] {
+  width: 100%;
+  padding: 12px;
+  margin-top: 8px;
+  border-radius: 8px;
+  border: 1px solid #aacfff;
+  font-size: 16px;
+}
+
+button {
+  width: 100%;
+  padding: 14px;
+  margin-top: 25px;
+  background: #3399ff;
+  border: none;
+  color: white;
+  border-radius: 8px;
+  font-size: 18px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #1f85ff;
+}
+
+#msg {
+  margin-top: 20px;
+  font-size: 17px;
+  font-weight: 700;
+  color: green;
+}
+</style>
+</head>
+
+<body>
+
+<div class="box">
+  <h1>Upload Video</h1>
+
+  <label>Select video file</label>
+  <input type="file" id="video" />
+
+  <label>Video title</label>
+  <input type="text" id="title" placeholder="Enter video title" />
+
+  <button onclick="upload()">Upload Video</button>
+
+  <div id="msg"></div>
+</div>
+
+<script>
+function upload() {
+  const file = document.getElementById("video").files[0]
+  const title = document.getElementById("title").value
+
+  if (!file) {
+    alert("Please select a video")
+    return
+  }
+
+  const formData = new FormData()
+  formData.append("video", file)
+  formData.append("title", title)
+
+  document.getElementById("msg").innerText = "Uploading..."
+
+  fetch("http://localhost:5000/api/videos/upload", {
+    method: "POST",
+    body: formData
+  })
+  .then(res => res.json())
+  .then(data => {
+    document.getElementById("msg").innerText = "Upload completed ✅"
+  })
+}
+</script>
+
+</body>
+</html>

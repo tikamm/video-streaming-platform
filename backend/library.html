@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Video Library</title>
+<style>
+body {
+  margin: 0;
+  padding: 40px;
+  background: #e6f2ff;
+  font-family: "Segoe UI", Arial;
+}
+
+h1 {
+  text-align: center;
+  font-size: 34px;
+  font-weight: 800;
+  color: #003366;
+  margin-bottom: 20px;
+}
+
+.filters {
+  text-align: center;
+  margin-bottom: 25px;
+}
+
+.filters button {
+  padding: 10px 18px;
+  margin: 0 8px;
+  border: none;
+  border-radius: 20px;
+  background: #3399ff;
+  color: white;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 25px;
+}
+
+.card {
+  background: white;
+  border-radius: 14px;
+  padding: 20px;
+  box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+}
+
+.title {
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.date {
+  font-size: 13px;
+  color: #555;
+  margin-bottom: 6px;
+}
+
+.badge {
+  display: inline-block;
+  padding: 6px 14px;
+  border-radius: 20px;
+  font-size: 13px;
+  font-weight: 800;
+  margin-bottom: 10px;
+}
+
+.safe { background: #d4f8d4; color: #1f7a1f; }
+.flagged { background: #ffd6d6; color: #b30000; }
+.pending { background: #fff3cd; color: #856404; }
+
+video {
+  width: 100%;
+  border-radius: 10px;
+  margin-top: 10px;
+}
+
+.delete {
+  margin-top: 12px;
+  width: 100%;
+  padding: 10px;
+  border: none;
+  background: #ff4d4d;
+  color: white;
+  font-weight: 700;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.delete:hover {
+  background: #e60000;
+}
+</style>
+</head>
+
+<body>
+
+<h1>Video Library</h1>
+
+<div class="filters">
+  <button onclick="setFilter('all')">All</button>
+  <button onclick="setFilter('safe')">Safe</button>
+  <button onclick="setFilter('flagged')">Flagged</button>
+</div>
+
+<div class="grid" id="videos"></div>
+
+<script>
+let allVideos = []
+let filter = "all"
+
+function loadVideos() {
+  fetch("http://localhost:5000/api/videos/list")
+    .then(res => res.json())
+    .then(data => {
+      allVideos = data
+      render()
+    })
+}
+
+function setFilter(type) {
+  filter = type
+  render()
+}
+
+function render() {
+  const container = document.getElementById("videos")
+  container.innerHTML = ""
+
+  let videos = allVideos
+  if (filter !== "all") {
+    videos = videos.filter(v => v.sensitivity === filter)
+  }
+
+  videos.forEach(v => {
+    let badge = "pending"
+    let text = "PROCESSING"
+
+    if (v.status === "completed") {
+      badge = v.sensitivity
+      text = v.sensitivity.toUpperCase()
+    }
+
+    const date = new Date(v.createdAt).toLocaleString()
+
+    const div = document.createElement("div")
+    div.className = "card"
+
+    div.innerHTML = `
+      <div class="title">${v.title}</div>
+      <div class="date">Uploaded: ${date}</div>
+      <span class="badge ${badge}">${text}</span>
+      <video controls>
+        <source src="http://localhost:5000/api/videos/stream/${v.filename}">
+      </video>
+      <button class="delete" onclick="deleteVideo('${v._id}')">
+        Delete Video
+      </button>
+    `
+
+    container.appendChild(div)
+  })
+}
+
+function deleteVideo(id) {
+  if (!confirm("Delete this video?")) return
+
+  fetch("http://localhost:5000/api/videos/delete/" + id, {
+    method: "DELETE"
+  }).then(() => loadVideos())
+}
+
+loadVideos()
+setInterval(loadVideos, 5000)
+</script>
+
+</body>
+</html>
